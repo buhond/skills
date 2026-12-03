@@ -1,49 +1,40 @@
 ---
 name: pr-babysit
-description: 'Watch an open pull request and keep it green until it merges: fix failing CI, resolve merge conflicts, and fix, reply to and resolve review comments. Use right after opening a PR, or when asked to babysit, watch, shepherd, or "get this PR merged".'
+description: 'Keep an open pull request green until it merges. Fix CI and conflicts, and answer every review comment. Use right after opening a PR, or when asked to babysit, watch, shepherd, or "get this PR merged".'
 argument-hint: '[PR number or URL, default: current branch] [interval, default 10m] [ready] [merge]'
 ---
 
 # PR Babysit
 
-Once a PR is open, own it until it merges or closes.
+Goal: every review comment is answered (fixed or declined) and the PR is green. Get there without asking, but stay within the task. For example, you may fix code or re-run CI. Ask only where a step says to. Never cheat: don't bypass or skip checks, loosen tests or merge as admin.
 
-## Tooling
+## Setup
 
-Use the PR tool the repo's docs or skills name (e.g. Delta at Shopify, Graphite `gt`); read its `--help` instead of guessing. Otherwise use MCP or tool gateway tools, then the host's CLI (`gh`). If the tool handles push, sync, or merge, go through it, within step 2 and the guardrails.
-
-## Options
-
-- `ready`: mark a draft ready for review only once its work is done: CI passed, no conflicts, every review thread answered and nothing else still pushing to the branch (another agent, such as a tribunal run).
-- `merge`: merge once it is ready (step 5).
-
-Without `ready` or `merge`, do neither unless the user asks in the conversation.
-
-## Watching
-
-Find the PR once and check it now. Then, if the harness can deliver the PR's events (CI finished, new comment or review, new push to the base branch), subscribe and check on each event. Otherwise check every interval (default 10 minutes), with the harness's scheduler. Never `sleep` or poll in a shell to wait: it blocks the turn, so messages and events queue behind it. If there's no scheduler, end the turn. Stop when the PR is merged or closed, or the user says stop.
+- **Tool:** Use the repo's PR tool (e.g. `dt`, `gt`; read its `--help`), else MCP or gateway tools, else `gh`. Push, sync and merge through it. On shop/world, also read `references/world.md`.
+- **Options:** With `ready`, you may mark a completed draft ready. Without it, leave it a draft. With `merge`, you may merge. Without it, merge only if the user asks.
+- **Watch:** Watch until the PR merges or closes, or the user says stop. Find the PR once and check it now. Then check on each PR event the harness delivers (CI, comment, review, base push). With no events, check every interval via its scheduler; with no scheduler, end the turn. Never `sleep` or poll in a shell; it blocks the turn.
 
 ## Each check
 
-1. **Sync**: work in a separate worktree on the PR's head branch, updated from the remote. Never touch the user's checkout.
-2. **Conflicts; behind base when the host requires an up-to-date branch and nothing else blocks the merge; or base changed the package version since the PR branched**: merge the base branch into the PR's head branch, keep the intent of both sides, run the affected tests, push. The base is the PR's own base branch: on a stacked PR, its parent's branch, never `main`. On a stack the host restacks (e.g. Delta) too: merge `origin/<parent>` into the PR's own branch, resolve the conflicts, run the affected tests, then plain `git push`; never restack or force-push. If base changed the package version (e.g. `package.json` `version`), re-apply the PR's bump on top of base's with the repo's version command.
-3. **CI**: read the failing logs, fix the root cause, push. A flaky or infra failure unrelated to the PR's change: re-trigger CI (rerun the job, or the repo's CI command), up to 3 times, one interval apart; still failing, treat it like any other failure. A failure only a parent PR's merge can clear: leave it and wait for that merge.
-4. **Review comments** (inline, review bodies, top-level, bots) whose latest reply isn't yours:
-   Read each comment before you reply to it.
-   - A true improvement, nit and cosmetic included: fix it, push, reply with the commit SHA, then resolve the thread. Cite only a SHA you checked contains the fix; never resolve a thread you haven't verified. Agreeing isn't an answer: when you can't make the fix, leave the thread open and report the blocker.
-   - Wrong or worse: check the source first, then reply with a short, polite reason. Resolve the thread when the reviewer is a bot; leave it for a person.
-   - Unsure: follow the `decide` skill, act on your recommendation, and say what you chose in the reply.
+First, run `bb supr status`. If every Auto box is off, stop work on the PR and do nothing on it: no fixes, reviews, or asks for reviewers or on Slack. If the PR is your own draft and its CI requires a ready PR to start, mark it ready to start CI. Otherwise follow the completion and authorization gates in `references/ready-and-merge.md`. An order below can override this.
 
-   Once you've addressed a review, re-request it from that reviewer.
-5. **Ready**:
-   - Still a draft once its work is done (CI passed, no conflicts, every thread answered, nothing else still pushing to the branch, such as a tribunal run): mark it ready with `ready`; otherwise leave it a draft.
-   - Not a draft, not approved by a human (as the host counts it): tell the user once whom to ask (the human reviewers already on the PR, else pick them as the `request-reviewers` skill does) and keep checking.
-   - Not a draft, approved by a human, green, no conflicts, every thread answered: merge with `merge`, never with `--admin` or another bypass of the host's rules; without `merge`, tell the user once that it's ready to merge, and keep checking.
+1. **Base**: On a conflict, a base package-version change, or a host-required up-to-date branch, sync the PR's own base as `references/branches.md` says. On a stack the host restacks (for example Delta), merge `origin/<parent>` into the PR's own branch, resolve the conflicts, run the affected tests, then plain `git push`; never restack or force-push.
+2. **CI**: Read the failing logs and annotations, fix the root cause, and push. If you can't reach the logs, or a failure repeats on the same head, run the pipeline's exact local tasks, formatter included, before you call it flaky. A failure on every new head is real. An unrelated flaky or infra failure gets re-triggered up to 3 times, one interval apart; after that, treat it as real. If only a parent's merge can clear it, wait.
+   - Preserve the original validation scope after fixes and parent merges: run every required workspace gate and full plugin suite at the actual committed, published head; affected tests alone do not satisfy a full-suite gate.
+   - No build on the head? Start one at once, even while waiting on a parent. Never report "waits on CI" unless a build is running.
+   - If a required review bot never posts, re-trigger it yourself (re-request it, or rerun its job). Never ask the user.
+3. **Comments**: Read every comment whose latest reply isn't yours: inline, review bodies and summaries, top-level, and bots. A prior agent's explanation does not replace your outcome reply when the host still counts the comment as waiting; check top-level conversations as well as inline threads. Post only the outcome: `Agreed, fixed in <SHA>` or `Declined because <reason>`. Never post acknowledgements, promises, hand-offs or progress. If a fix is still pending or is impossible, leave the thread open without a reply. Report an impossible fix as a blocker.
+   - If it's a true improvement, even a nit or cosmetic, fix it, push, and reply with the commit SHA after checking that it holds the fix. Then resolve the thread. [score: 2]
+   - If it's wrong or worse, check the source first. Reply with a short, polite reason. Resolve the thread if a bot wrote it; leave it open if a person did.
+   - If you're unsure, act on your own recommendation and name your choice in the reply.
+
+   Then re-request review from the commenters.
+4. **Approval and merge**: Follow `references/ready-and-merge.md`.
 
 ## Guardrails
 
-- Act on your own recommendation. Never ask the user unless the step is wild (destructive, irreversible, or a real product call): then once, in one line with your recommendation, and carry on with the rest.
-- Read live state before reporting a status (merged, green, resolved).
-- Push only to the PR's branch (so no `dt submit --stack`), only changes in its scope, with plain `git push`. Never force-push.
-- Others (e.g. another agent) may push to the branch too: integrate their pushes with `git pull --no-rebase` (or rebase only your own unpushed commits), then push. Never overwrite or drop their commits.
-- A fix that still fails three checks later: try a different one. Report a blocker once, only when it's outside your control and you've tried everything, saying what you tried, then keep checking. Never approve, label or comment your way past a gate that waits on a person (a fork's workflow run, `/ok-to-test`, a deployment approval): treat it like a missing human review. Waiting on CI or reviewers isn't a blocker.
+- A parent or the user may order you to keep the PR draft, or to only fix CI and comments. That order beats everything, Supr included. Don't mark the PR ready, merge it or merge its base until they say so.
+- Never ask the user unless the step is wild (destructive, irreversible, or a real product call): then once, in one line with your recommendation, and carry on with the rest.
+- Before any status or blocker, read the live state (current-head checks, unresolved threads), never old messages or relays.
+- Work, push and stack only as `references/branches.md` says.
+- If a fix still fails three checks later, try another one. Do anything that unblocks the PR without destroying work or skipping a check. Report a blocker once, only when it's outside your control after trying everything. Say what you tried, and keep checking. Waiting on CI or reviewers is not a blocker. Some gates wait on a person, like a fork's workflow run, `/ok-to-test` or a deploy approval. Never approve, label or comment to get past one; treat it as a missing human review.
