@@ -1,11 +1,11 @@
 ---
 name: folder-structure
-description: Enforce one folder per export, named after it and nested by usage. Use when creating or moving files, components or modules, organizing a feature folder, reviewing a PR for structure, or when a user asks to audit, clean up, restructure, or fix a folder layout — even if they don't name this skill.
+description: Put each export in its own folder, named after it and nested by where it is used. Use when creating or moving files, components or modules, organizing a feature folder, reviewing a PR for structure, or when a user asks to audit, clean up, restructure, or fix a folder layout — even if they don't name this skill.
 ---
 
 # Folder Structure
 
-Every exported unit — component, class, hook, module or utility — gets its own folder, named after what it exports, with a same-named main file and its test beside it. Names follow the language's file convention: kebab-case in JavaScript and TypeScript, snake_case in Python, Ruby and Rust.
+Goal: every exported unit gets its own folder, named after what it exports. A unit can be a component, class, hook, module or utility. The folder holds a main file with the same name, with its test beside it, and is nested by usage. Never leave an import broken by a move. Names follow the language's file convention. Use kebab-case in JavaScript and TypeScript, and snake_case in Python, Ruby and Rust.
 
 In TypeScript:
 
@@ -35,7 +35,7 @@ user-profile
     └── user-label.spec.tsx
 ```
 
-**Nest by usage.** If something is only used by one parent, put it inside that parent's folder — don't leave it as a sibling or lift it to a shared location. Only promote it out once a second, unrelated parent needs it.
+**Nest by usage.** If only one parent uses something, put it inside that parent's folder. Don't put it beside the parent or in a shared location. Move it up only once a second, unrelated parent needs it.
 
 ```
 fruit-list
@@ -53,10 +53,10 @@ Bad:  Loader/ProgressBar.tsx  (exports ProgressBar)
 Good: progress-bar/progress-bar.tsx  (exports ProgressBar)
 ```
 
-Renaming an export? Rename its file/folder in the same change.
+When you rename an export, rename its file or folder in the same change.
 
-**When reviewing a diff:** check every file it adds, renames or moves.
+**When reviewing a diff:** Check every file it adds, renames or moves.
 
-**When auditing or restructuring an existing folder:** before moving a file, grep for every import of it — moving it changes its relative import path everywhere. Move one export's files as a unit, fix imports, then move the next.
+**When auditing or restructuring:** Before you move a file, grep for every import of it, because the move changes its relative import path everywhere. Move one export's files together and fix the imports. Then move the next export.
 
-**Exceptions:** where the language or framework fixes the layout — Go packages, Java packages, Next.js `pages/`, tests kept in a separate tree like Python's `tests/` or Java's `src/test` — follow it and note why.
+**Exceptions:** Some languages and frameworks fix the layout. Examples are Go or Java packages, Next.js `pages/`, and a separate test tree like Python's `tests/` or Java's `src/test`. In those cases, follow that layout and note why.

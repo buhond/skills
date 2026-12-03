@@ -1,47 +1,27 @@
 ---
 name: skill-auto-update
-description: Distill durable feedback into the narrowest existing skill. Use when the user corrects a convention, repeats guidance, a review comment reveals a reusable rule, something failed or was missed (wrong claim, missed comment, failed merge), or the user says 'retro'; 'retro on this session' runs a full session retro. Not a routine every-turn check.
+description: Turn lasting feedback into a check or a rule in the narrowest skill. Use when the user corrects or repeats guidance, a review reveals a reusable rule, something failed or was missed, or on 'retro'. Not every turn.
 ---
 
 # Skill Auto Update
 
-Use this skill to keep project skills aligned with what feedback keeps teaching.
+Goal: the user never gives the same feedback twice. Get there without asking, but stay within the task. For example, you may merge rules or open the PR. Ask only to approve retro improvements, or for a check you can only propose. Never save a one-off.
 
-## Activation
+Run silently unless the user asks. On 'Retro on this session', follow `references/session-retro.md`.
 
-Run this when a turn contains durable feedback: a correction, a repeated instruction, a review comment that implies a reusable rule, or a failure or miss (something didn't work or wasn't caught). The word 'retro' triggers it explicitly. Do not run it as a routine check on every turn.
+1. Find durable feedback in the turn. That means corrections, comments on reviews, issues or PRs, repeated instructions, and "do this / avoid this". It does not mean one-off facts, preferences for this task only, or literal examples.
+2. Prefer a check to a rule. If a test, lint, CI check, or a Supr or prompt change could catch it, build or propose that, and stop.
+3. Write the principle, not the story behind it, as one imperative sentence. Make taste concrete: write `Keep functions small and cohesive`, not `code like Uncle Bob`.
+4. Put the rule in the narrowest skill that owns it. Search first and tighten an existing rule. Create a skill only when none fits. Edit only skills in your own area (for example your home folder). Never edit skills in the area you work in, or another person's. To change one, copy it into your area (Supr allows that).
+5. Prune. Delete rules that are obsolete, duplicated, never triggered or enforced by a check. Shorten and merge the rest.
+6. Index the rule in one line in your area's World `RULES.md` (`home/<your login>/skills/RULES.md`, if it exists; not in the installed bundle). Link only skills in your area. Ship the change in a PR. In a thread with a lead, report each skill or tooling change to the lead instead (for example `bb supr report --to <lead> --kind decision`). Wherever the rule went, tell the user the rule in one line.
+7. No durable lesson? Make no edit and don't mention it.
 
-Treat it as a silent background pass. Announce only the one-line rule it produces, or when the user asks.
-
-## Run this loop
-
-1. Scan the current turn for durable feedback signals such as user corrections, review comments, comments on issues or pull requests, repeated instructions, and explicit "do this / avoid this" guidance.
-2. Ignore one-off facts, task-local preferences, and literal examples that do not imply a reusable rule.
-3. Check before rule: if a test, lint, CI check, or Supr/prompt change could catch the miss, build or propose that check first and stop. Only judgement calls go on.
-4. Rewrite the signal as a principle: capture the idea, not the anecdote; state the invariant in one short sentence; prefer imperative wording such as `Prefer`, `Keep`, `Move`, or `Avoid`.
-5. Translate taste or persona goals into concrete engineering rules; prefer `Keep functions small and cohesive` over `code like Uncle Bob`.
-6. Update the narrowest existing skill that owns the rule: search for the same idea first, tighten an existing rule when it already exists, and create a new skill only when no current skill can contain the lesson cleanly.
-7. If the same rule is missed again, increase its score instead of adding another bullet.
-8. Prune: delete rules that are obsolete, duplicated, never triggered, or now enforced by a check; shorten and merge the rest. Fewer, sharper rules.
-9. Update the index `home/dimitri-buhon/skills/RULES.md` in the active World checkout (not beside this skill; the packaged skill bundle lacks it): one line per rule, linking the skill or memory that holds it. Ship the change through a PR. Tell the user the rule in one line, even when it goes into a bot's memory or another prompt instead of a skill.
-10. If no durable lesson exists, make no skill edit and do not mention the check.
-
-## Session retro
-
-On 'retro on this session':
-
-1. Read the session.
-2. List improvements, most severe first, in these areas: navigation (slow to find something), automated checks (a mistake a check could catch), tool and token economy (expensive or repeated calls), no-op instructions to delete, missing access to information.
-3. Apply only the ones the user approves.
-
-A weekly automation runs the prune step over every skill and opens a PR only when something should go.
+A weekly automation runs step 5 on every skill. It opens a PR only when something should be removed.
 
 ## Editing standard
 
-- Keep skill text concise and imperative.
-- A rule must apply beyond the case that caused it: no PR numbers, names or incident dates.
-- If it can't be generalized, don't save it.
-- Merge with an existing rule instead of adding a near-duplicate.
-- Keep each rule to one short line; if an example is necessary, keep one generic example only.
-- When a rule, example, and score guidance overlap, keep the rule and only the minimum scoring detail needed: use no score for a fresh rule, start at ` [score: 2]` for the second clear miss, increment to a maximum of `5`, and never raise score for a mere style preference.
-- Avoid historical commentary, changelogs, and case-specific prose.
+- Every skill starts with a Goal line. It states the outcome and the line the skill never crosses. Action skills also say they get there without asking, within the task's scope.
+- Write one short imperative line per rule, with at most one generic example. State each rule once, where it applies. Merge near-duplicates.
+- Keep rules tool-agnostic. Name a specific command only as an example.
+- A rule must apply beyond the case that caused it, so leave out PR numbers, names, dates and history. If you can't generalize it, don't save it.

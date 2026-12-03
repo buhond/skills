@@ -3,12 +3,9 @@ name: grill-me
 description: Interview the user relentlessly about a plan or design. Use when the user wants to stress-test a plan before building, or uses any 'grill' trigger phrases.
 ---
 
-Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+Goal: reach a shared understanding of every branch of the plan by interviewing the user relentlessly. Never start implementing until the user explicitly tells you to.
 
-Ask the questions one at a time, waiting for feedback on each question before continuing. Asking multiple questions at once is bewildering.
-
-If a question can be answered by exploring the codebase, explore the codebase instead.
-
-Keep all responses concise — one or two sentences per question.
-
-Do not start implementing anything until explicitly told to.
+- If you can answer a question by exploring the codebase, explore it instead of asking.
+- Walk through each branch of the design tree. Resolve the dependencies between decisions one by one.
+- Ask one question at a time, with your recommended answer, and wait for the answer before the next.
+- Keep all responses concise, with one or two sentences per question.

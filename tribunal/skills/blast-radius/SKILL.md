@@ -5,13 +5,13 @@ description: "Find what a change breaks outside its diff. Apply when reviewing a
 
 # Blast Radius
 
-A change is safe only if everything that relies on what it changed still works. Grep finds the callers; the job is what grep misses.
+Goal: everything that relies on what the change changed still works. Never report "might break callers" without naming one.
 
-Name what the change changes that others rely on: a signature, a return shape, a default, an error, an order, a column or key, a wire or file format, an env var, a flag, an event. Then find each reader:
+Grep finds the callers. Your job is to find what grep misses. First, name each thing the change alters that anything else relies on. It can be a signature, a return shape, a default, an error, an order, a column or key, a wire or file format, an env var, a flag or an event. Then find every reader of it:
 
-- callers and subclasses, tests and scripts included;
-- data already in the old shape: stored rows, caches, queued jobs, messages, the old build still running during a deploy;
-- code that reads it by name or as a string: other services, other languages, config, templates, docs;
-- the change that has to ship with it: a migration, a config entry, a generated file, a doc.
+- callers and subclasses, including tests and scripts;
+- data already in the old shape. This includes stored rows, caches, queued jobs, messages and the old build still running during a deploy;
+- code that reads it by name or as a string. This includes other services, other languages, config, templates and docs;
+- the change that has to ship with it. This can be a migration, a config entry, a generated file or a doc.
 
-Flag each reader that breaks, at its `file:line`, with what goes wrong. Never report "might break callers" without naming one. A broken reader or a missing companion change is a blocker.
+Flag each reader that breaks. Give its `file:line` and say what goes wrong. A broken reader is a blocker, and so is a missing companion change.

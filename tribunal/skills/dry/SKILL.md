@@ -5,8 +5,7 @@ description: "Keep each decision in one place. Apply when writing or reviewing c
 
 # DRY
 
-Every decision lives in one place.
+Goal: every decision lives in one place. Never merge code that only looks alike. Two pieces that change for different reasons are not duplicates, and merging them is the worse mistake.
 
-- **Flag the same decision written twice:** copied logic, a constant computed again, two lists that must change together. Keep one source, and make the others use it.
+- **Flag the same decision written twice.** It can be copied logic, a constant computed again, or two lists that must change together. Keep one source, and make the others use it.
 - **Sibling views of the same items share one setting.** Never hard-code it in one of them.
-- **Judge by reason, not by look.** Two pieces of code that look alike but change for different reasons are not duplicates. Merging them is the worse mistake.

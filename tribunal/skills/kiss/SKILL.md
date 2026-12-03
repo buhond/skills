@@ -1,31 +1,24 @@
 ---
 name: kiss
-description: Apply KISS — produce simple, readable output (code, docs, configs, anything) with the minimum needed.
+description: Keep output simple and minimal, whether code, docs, configs, plans or prose. Use when writing or reviewing anything, and whenever a change grows files, layers, abstractions or scope.
 ---
 
 # KISS
 
-Produce the minimum needed for the task — code, documentation, configuration, plans, or prose. The result should be easy for a human to read at a glance.
+Goal: do the minimum the task needs, and make it easy to read at a glance. Never lose behavior or meaning. Simpler does not mean less.
 
-- If you're unsure whether to add something — a helper, an abstraction, an extra parameter, an extra section — don't add it.
-- If something can be removed without breaking behavior or losing meaning, remove it.
-- Trade many weak lines for one good one. Adding a line is worth it when it deletes several — never the reverse.
-- Only factor something out (a function, a variable, a shared doc section) when it already repeats, never to prepare for future reuse.
-- Don't be clever. A simple, obvious solution is always better than a smart one.
-- Prefer positive conditions over negative ones. Inverted logic is harder to read — avoid it.
-  ```jsx
-  // harder
-  if (!foo) return <Default />
-  return <FooComponent />
-
-  // clearer
-  if (foo) return <FooComponent />
-  return <Default />
-  ```
+- If you are unsure whether to add something, such as a helper, an abstraction, a parameter or a section, don't add it.
+- Remove anything that can go without breaking behavior or losing meaning.
+- Prefer one good line over many weak ones. Add a line only when it lets you delete several.
+- Factor something out, such as a function, a variable or a shared doc section, only when it already repeats. Never do it for future reuse.
+- Keep the change to what was asked. Don't rework code the task doesn't need. A diff far bigger than the feature is a finding.
+- Don't be clever. The simple, obvious solution wins.
+- Prefer positive conditions. `if (foo) return <Foo />` before the default reads better than `if (!foo) return <Default />`.
+- Write short sentences with normal spacing. Avoid compressed words, unexplained abbreviations and note-taking shorthand.
 
 ## Reviewing code
 
-- First the whole change: could it work with fewer files, layers or moving parts?
-- Then each line, branch, parameter and layer: if removing it changes nothing, it is a finding.
-- A wrapper with one caller and nothing of its own is such a layer. Inline it.
-- Don't strip generality that keeps a unit unaware of who calls it. Tying it to its one caller saves lines but couples them, and that is worse.
+- Start with the whole change. Could it work with fewer files, layers or moving parts? If the user rejects its scope, shrink the design before you polish edge cases or add tests.
+- Then check each line, branch, parameter and layer. If removing it changes nothing, that is a finding. A wrapper with one caller that adds nothing of its own is such a layer. Inline it.
+- Cutting a feature, for example by deferring it to a follow-up, is not a KISS finding.
+- Don't strip out generality that keeps a unit unaware of who calls it. Tying the unit to its one caller saves lines, but it couples the two, and that is worse.
